@@ -597,6 +597,18 @@ export async function savePushSubscription(sub: { endpoint: string; keys: { p256
   await db().savePushSub({ endpoint: sub.endpoint, parentId: parent.id, familyId: family.id, p256dh: sub.keys.p256dh, auth: sub.keys.auth });
 }
 
+/** The ZeroStim iPhone app registered with Apple; save its device token. */
+export async function saveNativePushToken(token: string) {
+  const { parent, family } = await requireParent();
+  if (!/^[0-9a-f]{64,200}$/i.test(token ?? "")) throw new Error("Bad request");
+  await db().savePushSub({ endpoint: "apns:" + token.toLowerCase(), parentId: parent.id, familyId: family.id, p256dh: "", auth: "" });
+}
+
+export async function removeNativePushToken(token: string) {
+  await requireParent();
+  await db().deletePushSub("apns:" + String(token ?? "").toLowerCase());
+}
+
 export async function removePushSubscription(endpoint: string) {
   await requireParent();
   await db().deletePushSub(endpoint);

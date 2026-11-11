@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { removePushSubscription, savePushSubscription, sendTestPush } from "@/app/actions";
+import { removeNativePushToken, removePushSubscription, saveNativePushToken, savePushSubscription, sendTestPush } from "@/app/actions";
+import { handleNotificationTaps, isNativeApp, nativePush, registerNativePush } from "@/lib/native";
+
+const TOKEN_KEY = "zs-apns-token";
 
 type Status = "checking" | "unsupported" | "ios-install" | "blocked" | "off" | "on" | "busy" | "nokey";
 
@@ -28,6 +31,22 @@ export function PushToggle({ vapidKey, compact = false }: { vapidKey: string; co
 
   useEffect(() => {
     try { setDismissed(localStorage.getItem("zs-push-dismissed") === "1"); } catch {}
+    if (isNativeApp()) {
+      // iPhone app: Apple's notifications instead of web push.
+      handleNotificationTaps();
+      nativePush()!.checkPermissions().then(async (p) => {
+        if (p.receive === "denied") return setStatus("blocked");
+        if (p.receive !== "granted") return setStatus("off");
+        // Already allowed: refresh the token (Apple can change it) and keep it saved.
+        try {
+          const token = await registerNativePush();
+          await saveNativePushToken(token);
+          try { localStorage.setItem(TOKEN_KEY, token); } catch {}
+          setStatus("on");
+        } catch { setStatus("off"); }
+      }).catch(() => setStatus("unsupported"));
+      return;
+    }
     if (!vapidKey) return setStatus("nokey");
     if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
       return setStatus(isIOS() && !isStandalone() ? "ios-install" : "unsupported");
@@ -38,9 +57,27 @@ export function PushToggle({ vapidKey, compact = false }: { vapidKey: string; co
       .catch(() => setStatus("unsupported"));
   }, [vapidKey]);
 
+  async function turnOnNative() {
+    try {
+      const perm = await nativePush()!.requestPermissions();
+      if (perm.receive !== "granted") return setStatus(perm.receive === "denied" ? "blocked" : "off");
+      const token = await registerNativePush();
+      await saveNativePushToken(token);
+      try { localStorage.setItem(TOKEN_KEY, token); } catch {}
+      setStatus("on");
+      setNote("Notifications are on. Sending a test…");
+      const n = await sendTestPush();
+      setNote(n > 0 ? "Sent a test notification." : "Turned on, but the test didn't go through. Try again in a minute.");
+    } catch {
+      setStatus("off");
+      setNote("Couldn't turn on notifications on this phone. Try again.");
+    }
+  }
+
   async function turnOn() {
     setStatus("busy");
     setNote("");
+    if (isNativeApp()) return turnOnNative();
     try {
       const perm = await Notification.requestPermission();
       if (perm !== "granted") return setStatus(perm === "denied" ? "blocked" : "off");
@@ -59,6 +96,14 @@ export function PushToggle({ vapidKey, compact = false }: { vapidKey: string; co
 
   async function turnOff() {
     setStatus("busy");
+    if (isNativeApp()) {
+      let token = "";
+      try { token = localStorage.getItem(TOKEN_KEY) ?? ""; localStorage.removeItem(TOKEN_KEY); } catch {}
+      if (token) await removeNativePushToken(token).catch(() => {});
+      setStatus("off");
+      setNote("Notifications are off on this phone.");
+      return;
+    }
     try {
       const { sub } = await currentSub();
       if (sub) {
@@ -83,7 +128,7 @@ export function PushToggle({ vapidKey, compact = false }: { vapidKey: string; co
         On iPhone, notifications need ZeroStim on your Home Screen. In Safari tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>, open ZeroStim from there, and come back here.
       </p>
     ),
-    blocked: <p className="small">Notifications are blocked for ZeroStim. Turn them on in your phone&apos;s Settings, then reload.</p>,
+    blocked: <p className="small">Notifications are blocked for ZeroStim. Turn them on in your phone&apos;s Settings, then {isNativeApp() ? "close and reopen ZeroStim" : "reload"}.</p>,
     off: (
       <button className="btn btn-solid" onClick={turnOn}>Turn on notifications</button>
     ),

@@ -3,6 +3,7 @@
 import { useOptimistic } from "react";
 import { useFormStatus } from "react-dom";
 import { changeTally, kidBonus, kidToggleChore, toggleChore } from "./actions";
+import { haptic } from "@/lib/native";
 
 /** Submit button that dims while its form is saving. */
 export function Pending({ className, children, ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
@@ -65,7 +66,9 @@ export function DayToggle(p: {
   return (
     <form
       action={async (fd) => {
-        setState(next(state));
+        const to = next(state);
+        haptic(to === "none" ? "tap" : "success");
+        setState(to);
         await (p.as === "mom" ? toggleChore(fd) : kidToggleChore(fd));
       }}
     >
@@ -95,6 +98,7 @@ export function DayStatic({ state, label, short, className }: { state: ChoreStat
 export function Stepper(p: { count: number; itemLabel: string; fields: Record<string, string> }) {
   const [count, setCount] = useOptimistic(p.count);
   const act = (delta: number) => async (fd: FormData) => {
+    haptic();
     setCount(Math.max(0, count + delta));
     await changeTally(fd);
   };
@@ -125,7 +129,9 @@ export function ChoreRow(p: { state: ChoreState; as: "mom" | "kid"; label: strin
     <li className={`is-${state}`}>
       <form
         action={async (fd) => {
-          setState(next(state));
+          const to = next(state);
+          haptic(to === "none" ? "tap" : "success");
+          setState(to);
           await (p.as === "mom" ? toggleChore(fd) : kidToggleChore(fd));
         }}
       >
@@ -171,6 +177,7 @@ export function BonusRow(p: {
       </span>
       <form
         action={async (fd) => {
+          haptic("success");
           setCounts(p.as === "mom" ? { ...counts, approved: counts.approved + 1 } : { ...counts, waiting: counts.waiting + 1 });
           await (p.as === "mom" ? changeTally(fd) : kidBonus(fd));
         }}

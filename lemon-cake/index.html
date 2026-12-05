@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lemon Cake</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;800&family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+/* VOICE: private members' club. Quiet, certain, a little aloof. Books closed.
+   IDEA: a patisserie that bakes one cake at a time, behind a velvet rope: the cake assembles as you scroll.
+   PICTURE: an illustrated lemon layer cake that pulls apart and re-stacks with scroll, glowing on a night ground.
+   COLOUR and TYPE: one night palette for both themes: cocoa black #0f0b07, lemon #ffdf3d, cream #f6eedb. Syne 800 display, Instrument Serif italic for whispers, Instrument Sans body.
+   LAYOUT: pinned hero scene, scroll-scrubbed manifesto, velocity marquee, pinned sideways work reel, craft layers, closed-books finale. */
+:root{color-scheme:dark;--bg:#0f0b07;--ink:#f6eedb;--lemon:#ffdf3d;--dim:rgba(246,238,219,.55);--line:rgba(246,238,219,.14);--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--lemon);outline-offset:4px;border-radius:6px}
+h1,h2,h3{font-family:Syne,sans-serif;font-weight:800;line-height:1.02;margin:0;text-wrap:balance}
+h2{font-size:clamp(36px,5vw,52px);letter-spacing:-.02em}
+p{margin:0}
+em{font:italic 1.08em "Instrument Serif",serif;color:var(--lemon)}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* nav */
+nav{position:fixed;inset:0 0 auto;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px max(5vw,16px);mix-blend-mode:difference}
+.logo{white-space:nowrap;font:800 19px Syne,sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:10px;min-height:44px}
+.logo i{width:14px;height:14px;border-radius:50% 50% 50% 0;background:var(--lemon);transform:rotate(-45deg);display:inline-block}
+nav ul{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+nav ul a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;text-decoration:none;font-weight:500}
+.status{white-space:nowrap;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:99px;font-size:15px;font-weight:500;text-decoration:none;mix-blend-mode:normal}
+.status b{width:8px;height:8px;border-radius:50%;background:#ff5a4e;box-shadow:0 0 0 0 rgba(255,90,78,.7);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(255,90,78,0)}100%{box-shadow:0 0 0 0 rgba(255,90,78,0)}}
+/* hero scene */
+.hero{height:220vh;position:relative}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;place-items:center}
+.glow{position:absolute;width:80vmin;height:80vmin;border-radius:50%;background:radial-gradient(circle,rgba(255,223,61,.28),rgba(255,223,61,0) 65%);filter:blur(10px)}
+.cake{position:relative;width:min(70vmin,560px);aspect-ratio:1;z-index:2}
+.cake g{transform-box:view-box;will-change:transform}
+.word{position:absolute;inset:auto 0 6vh;text-align:center;font-size:clamp(60px,16vw,250px);letter-spacing:-.05em;line-height:.85;z-index:1;color:var(--ink)}
+.word .wd{display:inline-block;white-space:nowrap}
+.word .ch{display:inline-block;overflow:hidden;vertical-align:bottom}
+.word .ch span{display:inline-block;transform:translateY(105%) rotate(8deg);animation:rise 1.2s var(--ease) forwards}
+@keyframes rise{to{transform:none}}
+.kicker{position:absolute;top:18vh;left:0;right:0;text-align:center;font-size:clamp(16px,1.6vw,20px);color:var(--dim);opacity:0;animation:fade 1.4s 1.1s forwards;z-index:3}
+@keyframes fade{to{opacity:1}}
+.hint{position:absolute;bottom:2vh;left:50%;translate:-50% 0;font-size:13px;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:3}
+.hint i{width:1px;height:40px;background:linear-gradient(var(--lemon),transparent);animation:drip 2s var(--ease) infinite;transform-origin:top}
+@keyframes drip{0%{transform:scaleY(0)}60%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+/* manifesto */
+.mani{height:260vh;position:relative}
+.mani .pin{position:sticky;top:0;min-height:100svh;display:grid;align-content:center}
+.mani p{font:500 clamp(28px,4.4vw,60px)/1.12 Syne,sans-serif;letter-spacing:-.02em;max-width:22ch}
+.mani .w{opacity:.12;transition:opacity .25s linear}
+.mani .w.on{opacity:1}
+.mani .w.y{color:var(--lemon)}
+/* marquee */
+.marq{overflow:hidden;border-block:1px solid var(--line);padding:28px 0}
+.marq .row{display:flex;width:max-content;will-change:transform;font:800 clamp(44px,8vw,112px) Syne,sans-serif;letter-spacing:-.03em;white-space:nowrap}
+.marq .row span{padding-right:.5em}
+.marq .row .o{-webkit-text-stroke:1.5px var(--ink);color:transparent}
+.marq .row .s{font:italic 1em "Instrument Serif",serif;color:var(--lemon)}
+/* work: pinned sideways */
+.work{position:relative}
+.work .pin{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;grid-template-rows:auto 1fr;padding-top:96px}
+.workHead{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.count{font:500 15px "Instrument Sans";color:var(--dim)}
+.track{display:flex;gap:clamp(16px,2.4vw,32px);align-items:center;padding-inline:max(5vw,16px);will-change:transform}
+.card{flex:0 0 clamp(260px,34vw,460px);text-decoration:none;position:relative}
+.card .art{aspect-ratio:4/5;border-radius:20px;overflow:hidden;clip-path:inset(0 round 20px);transition:clip-path .8s var(--ease)}
+.card .art svg{width:100%;height:100%;display:block;transform:scale(1.12);transition:transform 1.1s var(--ease)}
+.card:hover .art svg,.card:focus-visible .art svg{transform:scale(1)}
+.card:hover .art{clip-path:inset(10px round 28px)}
+.card h3{font-size:24px;margin-top:16px}
+.card p{color:var(--dim);font-size:15px}
+.note{font-size:13px;color:var(--dim);margin-top:10px}
+.work.native .pin{position:static;height:auto;padding-block:96px 48px}
+.work.native .track{overflow-x:auto;scroll-snap-type:x mandatory;padding-block:28px;transform:none!important}
+.work.native .card{scroll-snap-align:start;flex-basis:min(80vw,400px)}
+/* craft */
+.craft{padding-block:clamp(80px,10vw,160px)}
+.craft h2{margin-bottom:48px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:baseline;padding:30px 0;border-top:1px solid var(--line);position:relative;overflow:hidden}
+.craft .row:last-child{border-bottom:1px solid var(--line)}
+.craft .row h3{font-size:clamp(30px,4.5vw,52px);letter-spacing:-.02em;transition:transform .6s var(--ease),color .4s}
+.craft .row p{color:var(--dim);transition:color .4s}
+.craft .row::before{content:"";position:absolute;inset:0;background:var(--lemon);transform:scaleY(0);transform-origin:bottom;transition:transform .6s var(--ease);z-index:-1}
+.craft .row{isolation:isolate}
+.craft .row:hover::before{transform:scaleY(1)}
+.craft .row:hover h3{transform:translateX(16px);color:var(--bg)}
+.craft .row:hover p{color:var(--bg)}
+/* closed */
+.closed{min-height:100svh;display:grid;align-content:center;text-align:center;position:relative;overflow:hidden;padding-block:120px}
+.closed h2{font-size:clamp(56px,12vw,180px);letter-spacing:-.05em;line-height:.88}
+.closed h2 .o{-webkit-text-stroke:2px var(--ink);color:transparent}
+.closed .sub{max-width:46ch;margin:32px auto 0;color:var(--dim);font-size:19px}
+.seal{width:150px;height:150px;margin:48px auto 0;position:relative;display:grid;place-items:center}
+.seal svg{position:absolute;inset:0;animation:spin 18s linear infinite}
+.seal span{width:54px;height:54px;border-radius:50% 50% 50% 0;background:var(--lemon);transform:rotate(-45deg);box-shadow:0 0 40px rgba(255,223,61,.5)}
+@keyframes spin{to{transform:rotate(360deg)}}
+footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:28px max(5vw,16px) 40px;border-top:1px solid var(--line);font-size:14px;color:var(--dim)}
+/* reveal */
+.rv{opacity:0;transform:translateY(48px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.rv.in{opacity:1;transform:none}
+/* cursor */
+.cur{position:fixed;left:0;top:0;z-index:70;pointer-events:none;width:12px;height:12px;border-radius:50%;background:var(--lemon);display:grid;place-items:center;font:600 13px "Instrument Sans";color:var(--bg);transition:width .45s var(--ease),height .45s var(--ease),opacity .3s;opacity:0;translate:-50% -50%}
+.cur.big{width:88px;height:88px}
+.cur.link{width:44px;height:44px;background:transparent;border:1px solid var(--lemon)}
+@media(hover:none){.cur{display:none}}
+@media(max-width:700px){
+  nav ul li:not(:last-child){display:none}
+  .row{grid-template-columns:minmax(0,1fr)}
+  .hero{height:170vh}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .word .ch span,.kicker{transform:none;opacity:1}
+  .rv{opacity:1;transform:none}
+  .hero,.mani{height:auto}.stage,.mani .pin{position:relative}
+  .mani .w{opacity:1}.cur{display:none}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<nav aria-label="Main">
+  <a class="logo" href="#top"><i aria-hidden="true"></i>Lemon Cake</a>
+  <ul>
+    <li><a href="#manifesto">Manifesto</a></li>
+    <li><a href="#work">Work</a></li>
+    <li><a class="status" href="#closed"><b aria-hidden="true"></b>Books closed</a></li>
+  </ul>
+</nav>
+
+<header class="hero" id="top">
+  <div class="stage" id="stage">
+    <div class="glow" id="glow" aria-hidden="true"></div>
+    <p class="kicker">A private brand atelier. <em>By invitation only.</em></p>
+    <svg class="cake" id="cake" viewBox="0 0 400 400" role="img" aria-label="Illustration of a lemon layer cake">
+      <defs>
+        <linearGradient id="sp" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset="1" stop-color="#e9bf32"/></linearGradient>
+        <linearGradient id="cr" x1="0" x2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#e6d9b8"/></linearGradient>
+        <linearGradient id="pl" x1="0" x2="1"><stop offset="0" stop-color="#2a2118"/><stop offset="1" stop-color="#16110b"/></linearGradient>
+      </defs>
+      <g data-l="0"><ellipse cx="200" cy="338" rx="178" ry="30" fill="url(#pl)" stroke="#f6eedb" stroke-opacity=".35" stroke-width="2"/></g>
+      <g data-l="1"><path d="M70 312h260v-48H70Z" fill="url(#sp)"/><path d="M330 264l34-20v48l-34 20Z" fill="#c99d22"/><g fill="#7a5a10" opacity=".35"><circle cx="110" cy="290" r="3"/><circle cx="190" cy="282" r="2.4"/><circle cx="270" cy="296" r="3"/></g></g>
+      <g data-l="2"><path d="M70 264h260v-16H70Z" fill="url(#cr)"/><path d="M330 248l34-20v16l-34 20Z" fill="#cbbf9e"/></g>
+      <g data-l="3"><path d="M70 248h260v-48H70Z" fill="url(#sp)"/><path d="M330 200l34-20v48l-34 20Z" fill="#c99d22"/><g fill="#7a5a10" opacity=".35"><circle cx="130" cy="222" r="3"/><circle cx="220" cy="230" r="2.4"/><circle cx="300" cy="216" r="2.2"/></g></g>
+      <g data-l="4"><path d="M70 200h260l34-20H104Z" fill="#fffaf0"/><path d="M78 200q8 0 8 22q0 10 8 10t8-14v-18Zm80 0q6 0 6 30q0 10 8 10t8-12v-28Zm96 0q6 0 6 16q0 8 7 8t7-10v-14Zm56 0q6 0 6 26q0 9 7 9t7-14v-21Z" fill="#fffaf0"/></g>
+      <g data-l="5"><ellipse cx="232" cy="150" rx="46" ry="32" fill="#ffdf3d" transform="rotate(-18 232 150)"/><ellipse cx="218" cy="140" rx="13" ry="6" fill="#fff" opacity=".7" transform="rotate(-18 218 140)"/><path d="M272 124q18-22 40-16q-10 24-40 16Z" fill="#8bc34a"/><circle cx="156" cy="164" r="12" fill="#e8366b"/><circle cx="152" cy="160" r="3.2" fill="#fff" opacity=".7"/></g>
+    </svg>
+    <h1 class="word" id="word" aria-label="Lemon Cake"></h1>
+    <div class="hint" aria-hidden="true"><i></i>Scroll</div>
+  </div>
+</header>
+
+<section class="mani" id="manifesto" aria-label="Manifesto">
+  <div class="pin wrap"><p id="mani">We bake very few brands. Each one is made by hand, layer by layer, for people who never needed to ask twice. We don't pitch. We don't advertise. We don't do rush jobs. If you are reading this, someone thought you should.</p></div>
+</section>
+
+<div class="marq" aria-hidden="true"><div class="row" id="mq"></div></div>
+
+<section class="work" id="work" aria-labelledby="workT">
+  <div class="pin">
+    <div class="wrap workHead">
+      <div><h2 id="workT" class="rv">Recent <em>bakes</em></h2><p class="note">Sample projects, shown to set the layout. Swap in your own work.</p></div>
+      <span class="count" id="count">01 / 05</span>
+    </div>
+    <div class="track" id="track"></div>
+  </div>
+</section>
+
+<section class="craft wrap" aria-labelledby="craftT">
+  <h2 id="craftT" class="rv">What we make, <em>for the few</em></h2>
+  <div id="craft"></div>
+</section>
+
+<section class="closed wrap" id="closed" aria-labelledby="closedT">
+  <h2 id="closedT" class="rv">The books<br>are <span class="o">closed.</span></h2>
+  <p class="sub rv">We are not taking on new projects. We don't keep a waitlist, and we don't sell slots. When the oven has room, we'll be in touch with the people we want to work with.</p>
+  <div class="seal rv" aria-hidden="true">
+    <svg viewBox="0 0 150 150"><defs><path id="ring" d="M75 75m-60 0a60 60 0 1 1 120 0a60 60 0 1 1-120 0"/></defs><text font-family="Instrument Sans" font-size="12.5" letter-spacing="3" fill="#f6eedb"><textPath href="#ring">NOT ACCEPTING NEW WORK · BY INVITATION ONLY ·</textPath></text></svg>
+    <span></span>
+  </div>
+</section>
+<footer><span>© 2026 Lemon Cake</span><span>No inquiries, no pitches, no exceptions.</span></footer>
+<div class="cur" id="cur" aria-hidden="true"></div>
+
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+const clamp = (v,a=0,b=1) => Math.min(b,Math.max(a,v));
+const progress = el => { const r = el.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight)); };
+
+// split wordmark into letters
+let k=0;
+$('word').innerHTML = 'Lemon Cake'.split(' ').map(w=>`<span class="wd" aria-hidden="true">${[...w].map(c=>`<span class="ch"><span style="animation-delay:${.15+(k++)*.06}s">${c}</span></span>`).join('')}</span>`).join(' ');
+
+// manifesto words
+const yellow = new Set(['few','hand,','twice.','someone']);
+$('mani').innerHTML = $('mani').textContent.split(' ').map(w=>`<span class="w${yellow.has(w)?' y':''}">${w}</span>`).join(' ');
+const words = [...document.querySelectorAll('.mani .w')];
+
+// marquee
+const mq = ['Identity','Websites','Motion','Packaging','Campaigns'];
+const seq = mq.map((w,i)=>`<span class="${['','o','s'][i%3]}">${w}</span>`).join('');
+$('mq').innerHTML = seq + seq + seq;
+
+// work
+const work = [
+  ['Maison Verte','Identity for a perfume house','#1d2a1c','#c8e06a','c'],
+  ['Northlight','Website for a private observatory','#0b1530','#ffdf3d','s'],
+  ['Atelier Pip','Rebrand for a rare-books dealer','#2b1218','#f2b8c6','r'],
+  ['Sable','Launch film for a members’ club','#ffdf3d','#0f0b07','w'],
+  ['Kiln','Packaging for a ceramics studio','#3a1d0f','#f39c4a','c']
+];
+const art = (a,b,k)=>{
+  const s = {
+    c:`<circle cx="200" cy="250" r="130" fill="${b}"/><circle cx="200" cy="250" r="62" fill="${a}"/><circle cx="200" cy="250" r="20" fill="${b}"/>`,
+    s:`<path d="M40 420L200 110L360 420Z" fill="${b}"/><circle cx="300" cy="120" r="36" fill="#f6eedb"/><g fill="#f6eedb" opacity=".6"><circle cx="80" cy="80" r="2"/><circle cx="140" cy="150" r="1.5"/><circle cx="350" cy="230" r="2"/></g>`,
+    r:`<rect x="80" y="120" width="240" height="260" rx="120" fill="${b}"/><path d="M200 170l50 80-50 80-50-80Z" fill="${a}"/>`,
+    w:`<path d="M0 280Q100 170 200 280T400 280V500H0Z" fill="${b}"/><text x="40" y="200" font-family="Syne" font-weight="800" font-size="88" fill="${b}">S.</text>`
+  };
+  return `<svg viewBox="0 0 400 500" aria-hidden="true"><rect width="400" height="500" fill="${a}"/>${s[k]}</svg>`;
+};
+$('track').innerHTML = work.map(w=>`<a class="card" href="#closed" data-cur="View"><div class="art">${art(w[2],w[3],w[4])}</div><h3>${w[0]}</h3><p>${w[1]}</p></a>`).join('');
+
+// craft
+const craft = [['Identity','Names, marks and type systems, drawn by hand and built to last decades.'],['Digital','Websites and products where every motion is tuned until it feels inevitable.'],['Objects','Packaging, print and the small physical things people keep.'],['Launch','Films and quiet campaigns for brands that prefer to be discovered.']];
+$('craft').innerHTML = craft.map(c=>`<div class="row rv"><h3>${c[0]}</h3><p>${c[1]}</p></div>`).join('');
+
+// reveals
+const io = new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+// sideways work: pinned when roomy, native scroller otherwise
+const workEl = $('work'), track = $('track');
+let pinned = false;
+const sizeWork = ()=>{
+  pinned = !reduce && innerWidth > 700;
+  workEl.classList.toggle('native', !pinned);
+  workEl.style.height = pinned ? (innerHeight + track.scrollWidth - innerWidth) + 'px' : '';
+  if(!pinned) track.style.transform = '';
+};
+
+// scroll engine
+const hero = $('top'), mani = document.querySelector('.mani'), cake = $('cake'), glow = $('glow'), word = $('word');
+const layers = [...cake.querySelectorAll('g[data-l]')];
+let last = scrollY, vel = 0, mx = 0;
+const frame = ()=>{
+  const y = scrollY;
+  vel += ((y - last) - vel) * .1; last = y;
+  if(!reduce){
+    // hero: cake pulls apart, then the word slides away
+    const p = progress(hero), e = Math.sin(p * Math.PI);
+    layers.forEach((g,i)=>{ const o = (i - 2.5) * 46 * e; g.style.transform = `translate(${(i%2?1:-1)*e*14}px,${o}px) rotate(${(i-2.5)*e*2}deg)`; });
+    cake.style.transform = `scale(${1 + p*.25}) rotate(${p*-8}deg)`;
+    glow.style.transform = `scale(${1 + e*.6})`;
+    word.style.transform = `translateY(${p*-30}vh)`;
+    word.style.opacity = 1 - clamp(p*1.6 - .4);
+    // manifesto
+    const m = progress(mani), n = Math.floor(m * 1.15 * words.length);
+    words.forEach((w,i)=>w.classList.toggle('on', i < n));
+    // marquee responds to scroll speed
+    mx -= 1 + Math.abs(vel) * .35;
+    const third = $('mq').scrollWidth / 3;
+    if(-mx > third) mx += third;
+    $('mq').style.transform = `translateX(${mx}px) skewX(${clamp(vel*-.3,-12,12)}deg)`;
+    // work
+    if(pinned){
+      const w = progress(workEl);
+      track.style.transform = `translateX(${-w * (track.scrollWidth - innerWidth)}px)`;
+      $('count').textContent = `0${Math.min(work.length, 1 + Math.round(w * (work.length-1)))} / 0${work.length}`;
+    }
+  }
+  requestAnimationFrame(frame);
+};
+sizeWork();
+addEventListener('resize', sizeWork);
+if(!reduce) requestAnimationFrame(frame);
+else $('mq').style.transform = 'none';
+
+// cursor with magnetic links
+const cur = $('cur');
+if(!reduce && matchMedia('(hover:hover)').matches){
+  let tx=0,ty=0,x=0,y=0;
+  addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY;cur.style.opacity=1});
+  document.addEventListener('pointerover',e=>{
+    const c = e.target.closest('[data-cur]'), l = e.target.closest('a,button');
+    cur.classList.toggle('big', !!c); cur.textContent = c ? c.dataset.cur : '';
+    cur.classList.toggle('link', !c && !!l);
+  });
+  document.querySelectorAll('nav a').forEach(a=>{
+    a.addEventListener('pointermove',e=>{const r=a.getBoundingClientRect();a.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.25}px,${(e.clientY-r.top-r.height/2)*.35}px)`});
+    a.addEventListener('pointerleave',()=>{a.style.transition='transform .6s cubic-bezier(.22,1,.36,1)';a.style.transform='';setTimeout(()=>a.style.transition='',600)});
+  });
+  const loop=()=>{x+=(tx-x)*.16;y+=(ty-y)*.16;cur.style.transform=`translate(${x}px,${y}px)`;requestAnimationFrame(loop)};
+  loop();
+}
+}
+</script>
+</body>
+</html>

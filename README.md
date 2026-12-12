@@ -11,6 +11,23 @@ npm run build      # static build of every page (76 routes)
 npm run thumbs     # regenerate public/thumbs/*.webp after changing public/logos
 ```
 
+## For ISTE engineers
+
+A standard Node and React app, with nothing tied to one host.
+
+- **Stack:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4. Node 20.9 or newer (`.nvmrc` pins 22). npm, with a committed `package-lock.json`.
+- **Back end:** none beyond Next.js itself. Content is two JSON files in `data/`, read at build time. No database, CMS or third-party services.
+- **Server features in use:** the password lock (`proxy.ts`, which Next.js runs as middleware), the unlock form handler (`app/unlock/submit/route.ts`) and the root redirect. These need a host that runs Next.js as a server (Vercel, AWS Amplify, or `next build` + `next start` in a Node container). A plain static export to S3 would drop the lock.
+- **Checks:** `npm run typecheck` (TypeScript) and `npm run build`. There is no ESLint or Prettier config yet; we'll match ISTE's rules once agreed.
+- **Settings (environment variables), all optional:**
+
+| Variable | What it does | Default |
+|---|---|---|
+| `NEXT_PUBLIC_BASE_PATH` | The sub-path the hub is served under; empty for the domain root | `/brand-governance` |
+| `SITE_PASSWORD_HASH` | Replaces the password (see Password protection) | the built-in hash |
+
+- **External image hosts:** logo previews load from Google Drive (`drive.google.com`, `lh3.googleusercontent.com`) and fall back to the files in `public/logos/`.
+
 ## How logos load
 
 Cards and previews try the Google Drive thumbnail first (`drive.imageUrl`, resized to `sz=w640` for cards). If a mark has no Drive file, or Drive fails, they fall back to the local copy: a pre-sized WebP in `public/thumbs/` for cards, the original file in `public/logos/` (SVG first) for the detail page. Marks with `hasLogo: false` show a "Logo needed" placeholder. Downloads always use the local file.
@@ -37,10 +54,11 @@ The Drive folder must be shared "Anyone with the link can view" for the Drive im
 
 ## Address: lemoncakestudio.com/brand-governance
 
-The hub lives under a sub-path, set once in `lib/basePath.ts` and applied as `basePath` in `next.config.ts`.
+The hub lives under a sub-path, `/brand-governance` by default. `lib/basePath.ts` reads it and `next.config.ts` applies it as `basePath`.
 
+- To move the hub without a code change, set `NEXT_PUBLIC_BASE_PATH`: another path such as `/brand`, or an empty value to serve it at the domain root (for a subdomain like `brand.iste.org`). Set it for both the build and the running server, then redeploy. Vercel and AWS Amplify apply environment variables to both.
 - `next/link` and the router add the prefix on their own. Plain `<a>`, `<img>` and metadata URLs that point at files in `public/` need `withBase()` from `lib/basePath.ts`.
-- The domain root (`/`) redirects to `/brand-governance` until something else lives there.
+- With a sub-path, the domain root (`/`) redirects to it until something else lives there.
 - Paths are lowercase. A redirect from `/Brand-governance` isn't possible: Next.js and Vercel both match redirects case-insensitively, so it would loop.
 
 ## Password protection

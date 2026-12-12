@@ -10,10 +10,8 @@ const nextConfig: NextConfig = {
     ],
   },
   async redirects() {
-    return [
-      // Nothing lives at the domain root yet, so send it to the hub.
-      { source: "/", destination: BASE_PATH, basePath: false, permanent: false },
-    ];
+    // Nothing lives at the domain root yet, so send it to the hub (unless the hub is the root).
+    return BASE_PATH ? [{ source: "/", destination: BASE_PATH, basePath: false, permanent: false }] : [];
   },
 };
 

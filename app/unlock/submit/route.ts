@@ -9,7 +9,8 @@ export async function POST(request: NextRequest) {
   const token = await tokenFor(password);
   const ok = await tokenIsValid(token);
   // Redirect targets include the base path: route handler URLs are not rewritten for us.
-  const target = new URL(ok ? `${BASE_PATH}${next === "/" ? "" : next}` : `${BASE_PATH}/unlock`, request.url);
+  // With the hub at the domain root (empty BASE_PATH), the home page is "/", never "".
+  const target = new URL(ok ? `${BASE_PATH}${next === "/" ? "" : next}` || "/" : `${BASE_PATH}/unlock`, request.url);
   if (!ok) {
     target.searchParams.set("error", "1");
     if (next !== "/") target.searchParams.set("next", next);
